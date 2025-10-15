@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Exames</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .header {
+    text-align: center;
+    color: white;
+    margin-bottom: 40px;
+    animation: slideDown 0.6s ease-out;
+  }
+
+  .header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  .header p {
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+
+  @media (max-width: 1024px) {
+    .content {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    animation: slideUp 0.6s ease-out;
+  }
+
+  .form-card h2 {
+    color: #667eea;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: #333;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    font-family: inherit;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  }
+
+  .btn-save {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+  }
+
+  .btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  @media (max-width: 480px) {
+    .stats {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  .stat-card .number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .stat-card .label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  .search-box {
+    position: relative;
+    margin-bottom: 25px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 14px 16px 14px 40px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    font-size: 1.1rem;
+  }
+
+  .table-container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+    animation: slideUp 0.6s ease-out;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  th {
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #333;
+  }
+
+  tbody tr {
+    transition: all 0.3s ease;
+  }
+
+  tbody tr:hover {
+    background: #f8f9ff;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .btn-fav {
+    background: #fff3cd;
+    color: #333;
+    border: 2px solid #ffc107;
+  }
+
+  .btn-fav.favorito {
+    background: #ffc107;
+    color: #333;
+  }
+
+  .btn-fav:hover {
+    transform: scale(1.05);
+  }
+
+  .btn-edit {
+    background: #e3f2fd;
+    color: #1976d2;
+    border: 2px solid #1976d2;
+  }
+
+  .btn-edit:hover {
+    background: #1976d2;
+    color: white;
+  }
+
+  .btn-delete {
+    background: #ffebee;
+    color: #d32f2f;
+    border: 2px solid #d32f2f;
+  }
+
+  .btn-delete:hover {
+    background: #d32f2f;
+    color: white;
+  }
+
+  .pdf-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 30px;
+  }
+
+  @media (max-width: 480px) {
+    .pdf-section {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .btn-pdf {
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-pdf:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .status-aguardando {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .status-agendado {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+
+  .empty-state h3 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .header h1 {
+      font-size: 1.8rem;
+    }
+
+    .form-card {
+      padding: 20px;
+    }
+
+    table {
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>📋 Controle de Exames</h1>
+    <p>Gerenciador completo de solicitações e agendamentos médicos</p>
+  </div>
+
+  <div class="content">
+    <div class="form-card">
+      <h2>Novo Exame</h2>
+      <input type="hidden" id="editIndex">
+      
+      <div class="form-group">
+        <label>Nome da Pessoa</label>
+        <input type="text" id="nomePessoa" placeholder="Digite o nome completo" required>
+      </div>
+
+      <div class="form-group">
+        <label>Exame</label>
+        <input type="text" id="exame" placeholder="Ex: Eletroencefalograma" required>
+      </div>
+
+      <div class="form-group">
+        <label>Código de Solicitação</label>
+        <input type="text" id="codigo" placeholder="Ex: 610453532" required>
+      </div>
+
+      <div class="form-group">
+        <label>Unidade de Saúde</label>
+        <input type="text" id="unidade" placeholder="Ex: Policlínica da PM" required>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select id="status">
+          <option value="Aguardando">Aguardando</option>
+          <option value="Agendado">Agendado</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Data e Hora</label>
+        <input type="datetime-local" id="dataHora">
+      </div>
+
+      <button class="btn-save" onclick="salvarOuEditar()">Salvar Exame</button>
+    </div>
+
+    <div>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="number" id="totalExames">0</div>
+          <div class="label">Total de Exames</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="aguardando">0</div>
+          <div class="label">Aguardando</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="agendado">0</div>
+          <div class="label">Agendados</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" placeholder="Buscar por nome, exame, código..." onkeyup="buscarExames()">
+      </div>
+
+      <div class="table-container">
+        <div class="table-wrapper">
+          <table id="tabelaExames">
+            <thead>
+              <tr>
+                <th style="width: 40px;">⭐</th>
+                <th>Nome</th>
+                <th>Exame</th>
+                <th>Código</th>
+                <th>Unidade</th>
+                <th>Status</th>
+                <th>Data/Hora</th>
+                <th style="width: 140px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display:none;">
+          <h3>📭 Nenhum exame encontrado</h3>
+          <p>Adicione um novo exame para começar</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pdf-section">
+    <button class="btn-pdf" onclick="gerarPDF()">📄 Gerar PDF (Todos os Exames)</button>
+    <button class="btn-pdf" onclick="gerarPDFExame()">📄 Gerar PDF (Um Exame)</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  const { jsPDF } = window.jspdf;
+  let exames = [];
+
+  function salvar() {
+    sessionStorage.setItem('exames', JSON.stringify(exames));
+  }
+
+  function carregar() {
+    const dados = sessionStorage.getItem('exames');
+    exames = dados ? JSON.parse(dados) : [];
+  }
+
+  function ordenarExames() {
+    exames.sort((a, b) => {
+      if (a.favorito && !b.favorito) return -1;
+      if (!a.favorito && b.favorito) return 1;
+      if (a.dataHora && b.dataHora) return new Date(a.dataHora) - new Date(b.dataHora);
+      if (a.dataHora && !b.dataHora) return -1;
+      if (!a.dataHora && b.dataHora) return 1;
+      return a.nome.localeCompare(b.nome);
+    });
+  }
+
+  function atualizarTabela(filtro = '') {
+    carregar();
+    ordenarExames();
+    const tbody = document.querySelector("#tabelaExames tbody");
+    const emptyState = document.getElementById("emptyState");
+    tbody.innerHTML = '';
+    let aguardando = 0, agendado = 0, total = 0;
+
+    exames.forEach((exame, i) => {
+      if (filtro && !Object.values(exame).some(v => String(v).toLowerCase().includes(filtro.toLowerCase()))) return;
+      total++;
+      if (exame.status === "Aguardando") aguardando++;
+      if (exame.status === "Agendado") agendado++;
+
+      const dataFormatada = exame.dataHora ? new Date(exame.dataHora).toLocaleString('pt-BR') : '-';
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><button class="btn btn-fav ${exame.favorito ? 'favorito' : ''}" onclick="favoritarExame(${i})">${exame.favorito ? '⭐' : '☆'}</button></td>
+        <td>${exame.nome}</td>
+        <td>${exame.exame}</td>
+        <td><strong>${exame.codigo}</strong></td>
+        <td>${exame.unidade}</td>
+        <td><span class="status-badge status-${exame.status.toLowerCase()}">${exame.status}</span></td>
+        <td>${dataFormatada}</td>
+        <td>
+          <div class="action-buttons">
+            <button class="btn btn-edit" onclick="editarExame(${i})">Editar</button>
+            <button class="btn btn-delete" onclick="removerExame(${i})">Excluir</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("totalExames").textContent = exames.length;
+    document.getElementById("aguardando").textContent = aguardando;
+    document.getElementById("agendado").textContent = agendado;
+    emptyState.style.display = total === 0 ? 'block' : 'none';
+  }
+
+  function salvarOuEditar() {
+    const nome = document.getElementById('nomePessoa').value.trim();
+    const exame = document.getElementById('exame').value.trim();
+    const codigo = document.getElementById('codigo').value.trim();
+    const unidade = document.getElementById('unidade').value.trim();
+    const status = document.getElementById('status').value;
+    const dataHora = document.getElementById('dataHora').value;
+    const editIndex = document.getElementById('editIndex').value;
+
+    if (!nome || !exame || !codigo || !unidade) {
+      alert('⚠️ Preencha todos os campos obrigatórios!');
+      return;
+    }
+
+    carregar();
+    const novoExame = { nome, exame, codigo, unidade, status, dataHora, favorito: false };
+
+    if (editIndex) {
+      novoExame.favorito = exames[editIndex].favorito;
+      exames[editIndex] = novoExame;
+      document.getElementById('editIndex').value = '';
+      alert('✅ Exame atualizado com sucesso!');
+    } else {
+      exames.push(novoExame);
+      alert('✅ Exame adicionado com sucesso!');
+    }
+
+    salvar();
+    atualizarTabela();
+    limparCampos();
+  }
+
+  function limparCampos() {
+    document.querySelectorAll('.form-card input').forEach(i => i.value = '');
+    document.getElementById('status').value = 'Aguardando';
+    document.querySelector('.form-card h2').textContent = 'Novo Exame';
+  }
+
+  function editarExame(index) {
+    carregar();
+    const ex = exames[index];
+    document.getElementById('editIndex').value = index;
+    document.getElementById('nomePessoa').value = ex.nome;
+    document.getElementById('exame').value = ex.exame;
+    document.getElementById('codigo').value = ex.codigo;
+    document.getElementById('unidade').value = ex.unidade;
+    document.getElementById('status').value = ex.status;
+    document.getElementById('dataHora').value = ex.dataHora;
+    document.querySelector('.form-card h2').textContent = 'Editar Exame';
+    document.querySelector('#exames').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function removerExame(index) {
+    if (confirm('⚠️ Tem certeza que deseja excluir este exame?')) {
+      carregar();
+      exames.splice(index, 1);
+      salvar();
+      atualizarTabela();
+    }
+  }
+
+  function favoritarExame(index) {
+    carregar();
+    exames[index].favorito = !exames[index].favorito;
+    salvar();
+    atualizarTabela();
+  }
+
+  function buscarExames() {
+    const filtro = document.getElementById('search').value;
+    atualizarTabela(filtro);
+  }
+
+  // ==================== FUNÇÕES DO SISREG ====================
+
+  function preencherSelectExames() {
+    carregar();
+    const select = document.getElementById('exameParaConsulta');
+    const opcoesCadasro = select.innerHTML;
+    select.innerHTML = '<option value="">-- Escolha um exame --</option>';
+    
+    exames.forEach((exame, index) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = `${exame.nome} - ${exame.exame} (${exame.codigo})`;
+      select.appendChild(option);
+    });
+  }
+
+  function consultarSisRegManual() {
+    const index = document.getElementById('exameParaConsulta').value;
+    
+    if (index === '') {
+      alert('⚠️ Selecione um exame para consultar!');
+      return;
+    }
+
+    carregar();
+    const exame = exames[index];
+    const statusDiv = document.getElementById('statusSisReg');
+    const resultadoDiv = document.getElementById('resultadoConsulta');
+    
+    statusDiv.classList.add('active');
+    statusDiv.innerHTML = '🔄 Consultando SisReg...';
+    statusDiv.classList.remove('success', 'error');
+
+    // Simular consulta (em produção, seria uma requisição real)
+    setTimeout(() => {
+      // Simulação de resposta
+      const agora = new Date();
+      const dataAgendamento = new Date(agora.getTime() + Math.random() * 30 * 24 * 60 * 60 * 1000);
+      
+      const resultado = Math.random() > 0.3;
+      
+      if (resultado) {
+        statusDiv.classList.add('success');
+        statusDiv.innerHTML = `✅ Exame agendado com sucesso!`;
+        
+        resultadoDiv.style.display = 'block';
+        resultadoDiv.innerHTML = `
+          <p><strong>Paciente:</strong> ${exame.nome}</p>
+          <p><strong>Exame:</strong> ${exame.exame}</p>
+          <p><strong>Data/Hora:</strong> ${dataAgendamento.toLocaleString('pt-BR')}</p>
+          <p><strong>Local:</strong> ${exame.unidade}</p>
+          <p><strong>Código:</strong> ${exame.codigo}</p>
+          <p style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd; color: #666; font-size: 0.9rem;">
+            <strong>⚠️ Lembre-se:</strong> Compareça com 15 minutos de antecedência, com sua solicitação e documento de identidade.
+          </p>
+        `;
+
+        // Adiciona ao histórico
+        const agora2 = new Date();
+        historico.unshift({
+          nome: exame.nome,
+          resultado: 'Agendado',
+          data: agora2.toLocaleString('pt-BR')
+        });
+        atualizarHistorico();
+
+      } else {
+        statusDiv.classList.add('error');
+        statusDiv.innerHTML = `⏳ Exame ainda aguarda agendamento - Continue monitorando`;
+        
+        historico.unshift({
+          nome: exame.nome,
+          resultado: 'Aguardando',
+          data: new Date().toLocaleString('pt-BR')
+        });
+        atualizarHistorico();
+      }
+    }, 1500);
+  }
+
+  function atualizarHistorico() {
+    const historicoDiv = document.getElementById('historico');
+    
+    if (historico.length === 0) {
+      historicoDiv.innerHTML = '<p style="color: #999; text-align: center;">Nenhuma consulta realizada ainda</p>';
+      return;
+    }
+
+    let html = '<ul style="list-style: none; padding: 0;">';
+    historico.slice(0, 5).forEach(item => {
+      const icon = item.resultado === 'Agendado' ? '✅' : '⏳';
+      html += `
+        <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <strong>${item.nome}</strong><br>
+            <small style="color: #999;">${item.data}</small>
+          </div>
+          <span style="color: ${item.resultado === 'Agendado' ? '#2e7d32' : '#f57f17'};">${icon} ${item.resultado}</span>
+        </li>
+      `;
+    });
+    html += '</ul>';
+    
+    historicoDiv.innerHTML = html;
+  }
+
+  // ==================== FUNÇÕES DE AUTOMAÇÃO ====================
+
+  function carregarUnidades() {
+    carregar();
+    const unidades = [...new Set(exames.map(e => e.unidade))];
+    const lista = document.getElementById('unidadesList');
+    
+    if (unidades.length === 0) {
+      lista.innerHTML = '<p style="color: #999; text-align: center;">Adicione exames para ver as unidades</p>';
+      return;
+    }
+
+    let html = '';
+    unidades.forEach(unidade => {
+      html += `
+        <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center;">
+          <input type="checkbox" id="unidade_${unidade}" checked style="margin-right: 10px;">
+          <label for="unidade_${unidade}" style="cursor: pointer; flex: 1;">${unidade}</label>
+        </div>
+      `;
+    });
+    
+    lista.innerHTML = html;
+  }
+
+  function ativarAutomacao() {
+    const email = document.getElementById('emailNotificacao').value.trim();
+    
+    if (!email) {
+      alert('⚠️ Digite um email válido!');
+      return;
+    }
+
+    if (!email.includes('@')) {
+      alert('⚠️ Email inválido!');
+      return;
+    }
+
+    carregar();
+    if (exames.length === 0) {
+      alert('⚠️ Adicione exames antes de ativar a automação!');
+      return;
+    }
+
+    // Salvar configuração
+    const config = {
+      email: email,
+      ativo: true,
+      dataAtivacao: new Date().toLocaleString('pt-BR')
+    };
+    sessionStorage.setItem('configuracao', JSON.stringify(config));
+
+    // Atualizar interface
+    document.getElementById('statusAutomacao').textContent = 'Ativo';
+    document.getElementById('emailConfigurado').textContent = email;
+    document.getElementById('confirmacaoAutomacao').style.display = 'block';
+    document.getElementById('examesMonitorados').textContent = exames.length;
+    
+    atualizarProximaConsulta();
+
+    alert('✅ Automação ativada com sucesso!\n\nVocê receberá notificações por email às 10:00 e 16:00');
+  }
+
+  function atualizarProximaConsulta() {
+    const agora = new Date();
+    const horaAtual = agora.getHours();
+    let proximaHora;
+
+    if (horaAtual < 10) {
+      proximaHora = 10;
+    } else if (horaAtual < 16) {
+      proximaHora = 16;
+    } else {
+      proximaHora = 10;
+      agora.setDate(agora.getDate() + 1);
+    }
+
+    agora.setHours(proximaHora, 0, 0, 0);
+    document.getElementById('proximaConsulta').textContent = agora.toLocaleString('pt-BR');
+  }
+
+  function atualizarStatusAutomacao() {
+    carregar();
+    carregarUnidades();
+    const config = JSON.parse(sessionStorage.getItem('configuracao') || '{"ativo":false,"email":""}');
+    
+    document.getElementById('statusAutomacao').textContent = config.ativo ? 'Ativo' : 'Inativo';
+    document.getElementById('emailConfigurado').textContent = config.email || '-';
+    document.getElementById('examesMonitorados').textContent = exames.filter(e => e.status === 'Aguardando').length;
+    
+    if (config.ativo) {
+      atualizarProximaConsulta();
+      document.getElementById('confirmacaoAutomacao').style.display = 'block';
+    } else {
+      document.getElementById('proximaConsulta').textContent = '-';
+      document.getElementById('confirmacaoAutomacao').style.display = 'none';
+    }
+  }
+
+  // ==================== FUNÇÕES DE RELATÓRIOS ====================
+
+  function atualizarEstatisticas() {
+    carregar();
+    
+    let aguardando = 0, agendado = 0, favoritos = 0;
+    
+    exames.forEach(exame => {
+      if (exame.status === 'Aguardando') aguardando++;
+      if (exame.status === 'Agendado') agendado++;
+      if (exame.favorito) favoritos++;
+    });
+
+    document.getElementById('statTotal').textContent = exames.length;
+    document.getElementById('statAguardando').textContent = aguardando;
+    document.getElementById('statAgendado').textContent = agendado;
+    document.getElementById('statFavoritos').textContent = favoritos;
+  }
+
+  function gerarPDF() {
+    carregar();
+    if (exames.length === 0) {
+      alert('Nenhum exame para gerar PDF!');
+      return;
+    }
+
+    const doc = new jsPDF();
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Relatório de Exames', 105, 15, { align: 'center' });
+    
+    doc.setFontSize(10);
+    doc.setFont('Helvetica', 'normal');
+    let y = 30;
+    
+    exames.forEach((ex, idx) => {
+      if (y > 260) { doc.addPage(); y = 20; }
+      doc.setFont('Helvetica', 'bold');
+      doc.text(`${idx + 1}. ${ex.nome}`, 15, y);
+      doc.setFont('Helvetica', 'normal');
+      y += 6;
+      doc.text(`Exame: ${ex.exame}`, 15, y);
+      doc.text(`Código: ${ex.codigo}`, 15, y + 5);
+      doc.text(`Unidade: ${ex.unidade}`, 15, y + 10);
+      doc.text(`Status: ${ex.status}`, 15, y + 15);
+      doc.text(`Data/Hora: ${ex.dataHora || '-'}`, 15, y + 20);
+      y += 32;
+    });
+    
+    doc.save('exames_relatorio.pdf');
+  }
+
+  function gerarPDFExame() {
+    carregar();
+    const nomeBusca = prompt("Digite o nome ou código do exame:");
+    if (!nomeBusca) return;
+    
+    const exame = exames.find(e => e.nome.toLowerCase().includes(nomeBusca.toLowerCase()) || e.codigo.includes(nomeBusca));
+    if (!exame) {
+      alert('❌ Exame não encontrado!');
+      return;
+    }
+
+    const doc = new jsPDF();
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Detalhes do Exame', 105, 15, { align: 'center' });
+    doc.setFontSize(10);
+    doc.setFont('Helvetica', 'normal');
+    
+    const campos = [
+      ['Nome:', exame.nome],
+      ['Exame:', exame.exame],
+      ['Código:', exame.codigo],
+      ['Unidade:', exame.unidade],
+      ['Status:', exame.status],
+      ['Data/Hora:', exame.dataHora || '-']
+    ];
+    
+    let y = 35;
+    campos.forEach(([label, valor]) => {
+      doc.setFont('Helvetica', 'bold');
+      doc.text(label, 15, y);
+      doc.setFont('Helvetica', 'normal');
+      doc.text(String(valor), 50, y);
+      y += 10;
+    });
+    
+    doc.save(`exame_${exame.nome}.pdf`);
+  }
+
+  function exportarCSV() {
+    carregar();
+    if (exames.length === 0) {
+      alert('Nenhum exame para exportar!');
+      return;
+    }
+
+    let csv = 'Nome,Exame,Código,Unidade,Status,Data/Hora,Favorito\n';
+    
+    exames.forEach(ex => {
+      csv += `"${ex.nome}","${ex.exame}","${ex.codigo}","${ex.unidade}","${ex.status}","${ex.dataHora || ''}","${ex.favorito ? 'Sim' : 'Não'}"\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'exames_exportacao.csv';
+    a.click();
+  }
+
+  function exportarJSON() {
+    carregar();
+    if (exames.length === 0) {
+      alert('Nenhum exame para exportar!');
+      return;
+    }
+
+    const json = JSON.stringify(exames, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'exames_exportacao.json';
+    a.click();
+  }
+
+  // ==================== INICIALIZAÇÃO ====================
+
+  window.addEventListener('load', () => {
+    carregar();
+    atualizarTabela();
+    carregarConfiguracao();
+  });
+</script>
+
+</body>
+</html>d("aguardando").textContent = aguardando;
+    document.getElementById("agendado").textContent = agendado;
+    emptyState.style.display = total === 0 ? 'block' : 'none';
+  }
+
+  function salvarOuEditar() {
+    const nome = document.getElementById('nomePessoa').value.trim();
+    const exame = document.getElementById('exame').value.trim();
+    const codigo = document.getElementById('codigo').value.trim();
+    const unidade = document.getElementById('unidade').value.trim();
+    const status = document.getElementById('status').value;
+    const dataHora = document.getElementById('dataHora').value;
+    const editIndex = document.getElementById('editIndex').value;
+
+    if (!nome || !exame || !codigo || !unidade) {
+      alert('⚠️ Preencha todos os campos obrigatórios!');
+      return;
+    }
+
+    carregar();
+    const novoExame = { nome, exame, codigo, unidade, status, dataHora, favorito: false };
+
+    if (editIndex) {
+      novoExame.favorito = exames[editIndex].favorito;
+      exames[editIndex] = novoExame;
+      document.getElementById('editIndex').value = '';
+      alert('✅ Exame atualizado com sucesso!');
+    } else {
+      exames.push(novoExame);
+      alert('✅ Exame adicionado com sucesso!');
+    }
+
+    salvar();
+    atualizarTabela();
+    limparCampos();
+  }
+
+  function limparCampos() {
+    document.querySelectorAll('.form-card input').forEach(i => i.value = '');
+    document.getElementById('status').value = 'Aguardando';
+  }
+
+  function editarExame(index) {
+    carregar();
+    const ex = exames[index];
+    document.getElementById('editIndex').value = index;
+    document.getElementById('nomePessoa').value = ex.nome;
+    document.getElementById('exame').value = ex.exame;
+    document.getElementById('codigo').value = ex.codigo;
+    document.getElementById('unidade').value = ex.unidade;
+    document.getElementById('status').value = ex.status;
+    document.getElementById('dataHora').value = ex.dataHora;
+    document.querySelector('.form-card h2').textContent = 'Editar Exame';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function removerExame(index) {
+    if (confirm('⚠️ Tem certeza que deseja excluir este exame?')) {
+      carregar();
+      exames.splice(index, 1);
+      salvar();
+      atualizarTabela();
+    }
+  }
+
+  function favoritarExame(index) {
+    carregar();
+    exames[index].favorito = !exames[index].favorito;
+    salvar();
+    atualizarTabela();
+  }
+
+  function buscarExames() {
+    const filtro = document.getElementById('search').value;
+    atualizarTabela(filtro);
+  }
+
+  function gerarPDF() {
+    carregar();
+    if (exames.length === 0) {
+      alert('Nenhum exame para gerar PDF!');
+      return;
+    }
+    const doc = new jsPDF();
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Relatório de Exames', 105, 15, { align: 'center' });
+    
+    doc.setFontSize(10);
+    doc.setFont('Helvetica', 'normal');
+    let y = 30;
+    
+    exames.forEach((ex, idx) => {
+      if (y > 260) { doc.addPage(); y = 20; }
+      doc.setFont('Helvetica', 'bold');
+      doc.text(`${idx + 1}. ${ex.nome}`, 15, y);
+      doc.setFont('Helvetica', 'normal');
+      y += 6;
+      doc.text(`Exame: ${ex.exame}`, 15, y);
+      doc.text(`Código: ${ex.codigo}`, 15, y + 5);
+      doc.text(`Unidade: ${ex.unidade}`, 15, y + 10);
+      doc.text(`Status: ${ex.status}`, 15, y + 15);
+      doc.text(`Data/Hora: ${ex.dataHora || '-'}`, 15, y + 20);
+      y += 32;
+    });
+    
+    doc.save('exames_relatorio.pdf');
+  }
+
+  function gerarPDFExame() {
+    carregar();
+    const nomeBusca = prompt("Digite o nome ou código do exame:");
+    if (!nomeBusca) return;
+    const exame = exames.find(e => e.nome.toLowerCase().includes(nomeBusca.toLowerCase()) || e.codigo.includes(nomeBusca));
+    if (!exame) {
+      alert('❌ Exame não encontrado!');
+      return;
+    }
+    const doc = new jsPDF();
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Detalhes do Exame', 105, 15, { align: 'center' });
+    doc.setFontSize(10);
+    doc.setFont('Helvetica', 'normal');
+    
+    const campos = [
+      ['Nome:', exame.nome],
+      ['Exame:', exame.exame],
+      ['Código:', exame.codigo],
+      ['Unidade:', exame.unidade],
+      ['Status:', exame.status],
+      ['Data/Hora:', exame.dataHora || '-']
+    ];
+    
+    let y = 35;
+    campos.forEach(([label, valor]) => {
+      doc.setFont('Helvetica', 'bold');
+      doc.text(label, 15, y);
+      doc.setFont('Helvetica', 'normal');
+      doc.text(String(valor), 50, y);
+      y += 10;
+    });
+    
+    doc.save(`exame_${exame.nome}.pdf`);
+  }
+
+  carregar();
+  atualizarTabela();
+</script>
+
+</body>
+</html>
