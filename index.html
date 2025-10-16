@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Exames</title>
+<title>Controle de Exames + SisReg</title>
 <style>
   * {
     margin: 0;
@@ -19,7 +19,7 @@
   }
 
   .container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
   }
 
@@ -40,6 +40,45 @@
   .header p {
     font-size: 1rem;
     opacity: 0.9;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tab-btn {
+    padding: 12px 24px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  .tab-btn.active {
+    background: white;
+    color: #667eea;
+    border-color: white;
+  }
+
+  .tab-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
   }
 
   .content {
@@ -224,6 +263,7 @@
   .action-buttons {
     display: flex;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .btn {
@@ -274,15 +314,40 @@
     color: white;
   }
 
-  .pdf-section {
+  .btn-check {
+    background: #c8e6c9;
+    color: #2e7d32;
+    border: 2px solid #2e7d32;
+  }
+
+  .btn-check:hover {
+    background: #2e7d32;
+    color: white;
+  }
+
+  .section {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    animation: slideUp 0.6s ease-out;
+  }
+
+  .section h3 {
+    color: #667eea;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+  }
+
+  .button-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px;
-    margin-top: 30px;
   }
 
   @media (max-width: 480px) {
-    .pdf-section {
+    .button-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -302,6 +367,25 @@
   .btn-pdf:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .automation-info {
+    background: #e3f2fd;
+    border-left: 4px solid #1976d2;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .automation-info h4 {
+    color: #1976d2;
+    margin-bottom: 8px;
+  }
+
+  .automation-info p {
+    color: #333;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
   }
 
   .status-badge {
@@ -331,6 +415,29 @@
   .empty-state h3 {
     font-size: 1.3rem;
     margin-bottom: 10px;
+  }
+
+  .status-sisreg {
+    background: #fff9c4;
+    border-left: 4px solid #fbc02d;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: none;
+  }
+
+  .status-sisreg.active {
+    display: block;
+  }
+
+  .status-sisreg.success {
+    background: #c8e6c9;
+    border-left-color: #2e7d32;
+  }
+
+  .status-sisreg.error {
+    background: #ffcdd2;
+    border-left-color: #d32f2f;
   }
 
   @keyframes slideDown {
@@ -378,101 +485,250 @@
 
 <div class="container">
   <div class="header">
-    <h1>📋 Controle de Exames</h1>
-    <p>Gerenciador completo de solicitações e agendamentos médicos</p>
+    <h1>📋 Controle de Exames + SisReg</h1>
+    <p>Gerenciador completo com automação de consultas</p>
   </div>
 
-  <div class="content">
-    <div class="form-card">
-      <h2>Novo Exame</h2>
-      <input type="hidden" id="editIndex">
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="mudarAba('exames')">📝 Meus Exames</button>
+    <button class="tab-btn" onclick="mudarAba('sisreg')">🔍 Consultar SisReg</button>
+    <button class="tab-btn" onclick="mudarAba('automacao')">⚙️ Automação</button>
+    <button class="tab-btn" onclick="mudarAba('relatorios')">📊 Relatórios</button>
+  </div>
+
+  <!-- ABA 1: MEUS EXAMES -->
+  <div id="exames" class="tab-content active">
+    <div class="content">
+      <div class="form-card">
+        <h2>Novo Exame</h2>
+        <input type="hidden" id="editIndex">
+        
+        <div class="form-group">
+          <label>Nome da Pessoa</label>
+          <input type="text" id="nomePessoa" placeholder="Digite o nome completo" required>
+        </div>
+
+        <div class="form-group">
+          <label>Exame</label>
+          <input type="text" id="exame" placeholder="Ex: Eletroencefalograma" required>
+        </div>
+
+        <div class="form-group">
+          <label>Código de Solicitação</label>
+          <input type="text" id="codigo" placeholder="Ex: 610453532" required>
+        </div>
+
+        <div class="form-group">
+          <label>Unidade de Saúde</label>
+          <input type="text" id="unidade" placeholder="Ex: Policlínica da PM" required>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select id="status">
+            <option value="Aguardando">Aguardando</option>
+            <option value="Agendado">Agendado</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Data e Hora</label>
+          <input type="datetime-local" id="dataHora">
+        </div>
+
+        <button class="btn-save" onclick="salvarOuEditar()">Salvar Exame</button>
+      </div>
+
+      <div>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="number" id="totalExames">0</div>
+            <div class="label">Total de Exames</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" id="aguardando">0</div>
+            <div class="label">Aguardando</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" id="agendado">0</div>
+            <div class="label">Agendados</div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search" placeholder="Buscar por nome, exame, código..." onkeyup="buscarExames()">
+        </div>
+
+        <div class="table-container">
+          <div class="table-wrapper">
+            <table id="tabelaExames">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">⭐</th>
+                  <th>Nome</th>
+                  <th>Exame</th>
+                  <th>Código</th>
+                  <th>Unidade</th>
+                  <th>Status</th>
+                  <th>Data/Hora</th>
+                  <th style="width: 140px;">Ações</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="empty-state" style="display:none;">
+            <h3>📭 Nenhum exame encontrado</h3>
+            <p>Adicione um novo exame para começar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 2: CONSULTAR SISREG -->
+  <div id="sisreg" class="tab-content">
+    <div class="section">
+      <h3>🔍 Consultar SisReg</h3>
       
-      <div class="form-group">
-        <label>Nome da Pessoa</label>
-        <input type="text" id="nomePessoa" placeholder="Digite o nome completo" required>
+      <div class="automation-info">
+        <h4>ℹ️ Informações</h4>
+        <p>Consulte o status de seus exames diretamente no sistema SisReg da Prefeitura de Manaus.</p>
       </div>
 
-      <div class="form-group">
-        <label>Exame</label>
-        <input type="text" id="exame" placeholder="Ex: Eletroencefalograma" required>
-      </div>
+      <div id="statusSisReg" class="status-sisreg"></div>
 
-      <div class="form-group">
-        <label>Código de Solicitação</label>
-        <input type="text" id="codigo" placeholder="Ex: 610453532" required>
-      </div>
-
-      <div class="form-group">
-        <label>Unidade de Saúde</label>
-        <input type="text" id="unidade" placeholder="Ex: Policlínica da PM" required>
-      </div>
-
-      <div class="form-group">
-        <label>Status</label>
-        <select id="status">
-          <option value="Aguardando">Aguardando</option>
-          <option value="Agendado">Agendado</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Data e Hora</label>
-        <input type="datetime-local" id="dataHora">
-      </div>
-
-      <button class="btn-save" onclick="salvarOuEditar()">Salvar Exame</button>
-    </div>
-
-    <div>
-      <div class="stats">
-        <div class="stat-card">
-          <div class="number" id="totalExames">0</div>
-          <div class="label">Total de Exames</div>
+      <div class="form-card" style="padding: 20px;">
+        <div class="form-group">
+          <label>📄 Selecione um exame para consultar:</label>
+          <select id="exameParaConsulta">
+            <option value="">-- Escolha um exame --</option>
+          </select>
         </div>
-        <div class="stat-card">
-          <div class="number" id="aguardando">0</div>
-          <div class="label">Aguardando</div>
-        </div>
-        <div class="stat-card">
-          <div class="number" id="agendado">0</div>
-          <div class="label">Agendados</div>
+
+        <button class="btn-pdf" onclick="consultarSisRegManual()" style="width: 100%; margin-top: 15px;">
+          🔍 Consultar Agora
+        </button>
+
+        <div id="resultadoConsulta" style="margin-top: 20px; display: none; background: #f5f5f5; padding: 20px; border-radius: 10px;">
+          <h4>Resultado da Consulta:</h4>
+          <div id="resultadoTexto"></div>
         </div>
       </div>
 
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="search" placeholder="Buscar por nome, exame, código..." onkeyup="buscarExames()">
-      </div>
-
-      <div class="table-container">
-        <div class="table-wrapper">
-          <table id="tabelaExames">
-            <thead>
-              <tr>
-                <th style="width: 40px;">⭐</th>
-                <th>Nome</th>
-                <th>Exame</th>
-                <th>Código</th>
-                <th>Unidade</th>
-                <th>Status</th>
-                <th>Data/Hora</th>
-                <th style="width: 140px;">Ações</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="emptyState" class="empty-state" style="display:none;">
-          <h3>📭 Nenhum exame encontrado</h3>
-          <p>Adicione um novo exame para começar</p>
+      <div class="form-card" style="padding: 20px; margin-top: 20px;">
+        <h4>📋 Últimas Consultas:</h4>
+        <div id="historico" style="max-height: 300px; overflow-y: auto;">
+          <p style="color: #999; text-align: center;">Nenhuma consulta realizada ainda</p>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="pdf-section">
-    <button class="btn-pdf" onclick="gerarPDF()">📄 Gerar PDF (Todos os Exames)</button>
-    <button class="btn-pdf" onclick="gerarPDFExame()">📄 Gerar PDF (Um Exame)</button>
+  <!-- ABA 3: AUTOMAÇÃO -->
+  <div id="automacao" class="tab-content">
+    <div class="section">
+      <h3>⚙️ Configuração de Automação</h3>
+      
+      <div class="automation-info">
+        <h4>🤖 Como Funciona</h4>
+        <p>O sistema pode consultar automaticamente seus exames no SisReg em horários determinados.</p>
+        <p><strong>Horários de Consulta:</strong> 10:00 e 16:00</p>
+        <p><strong>Notificação:</strong> Por email quando houver novos agendamentos</p>
+      </div>
+
+      <div class="form-card" style="padding: 20px;">
+        <div class="form-group">
+          <label>📧 Email para Notificações:</label>
+          <input type="email" id="emailNotificacao" placeholder="seu.email@gmail.com" required>
+          <small style="color: #666; margin-top: 5px; display: block;">Você receberá emails sobre novos agendamentos</small>
+        </div>
+
+        <div class="form-group">
+          <label>🏥 Unidades de Saúde a Monitorar:</label>
+          <div id="unidadesList" style="max-height: 200px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px;">
+            <p style="color: #999;">Carregando...</p>
+          </div>
+        </div>
+
+        <button class="btn-pdf" onclick="ativarAutomacao()" style="width: 100%; margin-top: 15px;">
+          ✅ Ativar Automação
+        </button>
+
+        <div style="margin-top: 20px; padding: 15px; background: #c8e6c9; border-radius: 10px; border-left: 4px solid #2e7d32; display: none;" id="confirmacaoAutomacao">
+          <p style="color: #2e7d32; margin: 0;"><strong>✅ Automação Ativada!</strong></p>
+          <p style="color: #2e7d32; font-size: 0.9rem; margin: 5px 0 0 0;">Você receberá notificações por email nos horários configurados.</p>
+        </div>
+      </div>
+
+      <div class="form-card" style="padding: 20px; margin-top: 20px;">
+        <h4>📊 Status de Automação:</h4>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+          <tr style="background: #f5f5f5;">
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Status:</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" id="statusAutomacao">Inativo</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Email Configurado:</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" id="emailConfigurado">-</td>
+          </tr>
+          <tr style="background: #f5f5f5;">
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Próxima Consulta:</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" id="proximaConsulta">-</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px;"><strong>Exames Monitorados:</strong></td>
+            <td style="padding: 10px;" id="examesMonitorados">0</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 4: RELATÓRIOS -->
+  <div id="relatorios" class="tab-content">
+    <div class="section">
+      <h3>📊 Relatórios e Exportação</h3>
+      
+      <div class="button-grid">
+        <button class="btn-pdf" onclick="gerarPDF()">
+          📄 Gerar PDF (Todos os Exames)
+        </button>
+        <button class="btn-pdf" onclick="gerarPDFExame()">
+          📄 Gerar PDF (Um Exame)
+        </button>
+        <button class="btn-pdf" onclick="exportarCSV()">
+          📋 Exportar como CSV
+        </button>
+        <button class="btn-pdf" onclick="exportarJSON()">
+          📌 Exportar como JSON
+        </button>
+      </div>
+
+      <div class="form-card" style="padding: 20px; margin-top: 20px;">
+        <h4>📈 Estatísticas Gerais:</h4>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+          <tr style="background: #f5f5f5;">
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Total de Exames:</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" id="statTotal">0</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Aguardando Agendamento:</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" id="statAguardando">0</td>
+          </tr>
+          <tr style="background: #f5f5f5;">
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Agendados:</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" id="statAgendado">0</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px;"><strong>Favoritos:</strong></td>
+            <td style="padding: 10px;" id="statFavoritos">0</td>
+          </tr>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -480,15 +736,55 @@
 <script>
   const { jsPDF } = window.jspdf;
   let exames = [];
+  let historico = [];
+
+  // ==================== FUNÇÕES DE GERENCIAMENTO DE DADOS ====================
 
   function salvar() {
     sessionStorage.setItem('exames', JSON.stringify(exames));
+  }
+
+  function salvarConfiguracao() {
+    const config = {
+      email: document.getElementById('emailNotificacao').value,
+      ativo: document.getElementById('statusAutomacao').textContent === 'Ativo'
+    };
+    sessionStorage.setItem('configuracao', JSON.stringify(config));
+  }
+
+  function carregarConfiguracao() {
+    const config = JSON.parse(sessionStorage.getItem('configuracao') || '{"email":"","ativo":false}');
+    if (config.email) {
+      document.getElementById('emailNotificacao').value = config.email;
+      document.getElementById('emailConfigurado').textContent = config.email;
+    }
+    if (config.ativo) {
+      document.getElementById('statusAutomacao').textContent = 'Ativo';
+      document.getElementById('confirmacaoAutomacao').style.display = 'block';
+    }
   }
 
   function carregar() {
     const dados = sessionStorage.getItem('exames');
     exames = dados ? JSON.parse(dados) : [];
   }
+
+  function mudarAba(aba) {
+    // Remove active de todas
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    
+    // Adiciona active na selecionada
+    document.getElementById(aba).classList.add('active');
+    event.target.classList.add('active');
+
+    // Atualizar dados ao mudar de aba
+    if (aba === 'sisreg') preencherSelectExames();
+    if (aba === 'automacao') atualizarStatusAutomacao();
+    if (aba === 'relatorios') atualizarEstatisticas();
+  }
+
+  // ==================== FUNÇÕES DO CONTROLE DE EXAMES ====================
 
   function ordenarExames() {
     exames.sort((a, b) => {
@@ -955,157 +1251,6 @@
     atualizarTabela();
     carregarConfiguracao();
   });
-</script>
-
-</body>
-</html>d("aguardando").textContent = aguardando;
-    document.getElementById("agendado").textContent = agendado;
-    emptyState.style.display = total === 0 ? 'block' : 'none';
-  }
-
-  function salvarOuEditar() {
-    const nome = document.getElementById('nomePessoa').value.trim();
-    const exame = document.getElementById('exame').value.trim();
-    const codigo = document.getElementById('codigo').value.trim();
-    const unidade = document.getElementById('unidade').value.trim();
-    const status = document.getElementById('status').value;
-    const dataHora = document.getElementById('dataHora').value;
-    const editIndex = document.getElementById('editIndex').value;
-
-    if (!nome || !exame || !codigo || !unidade) {
-      alert('⚠️ Preencha todos os campos obrigatórios!');
-      return;
-    }
-
-    carregar();
-    const novoExame = { nome, exame, codigo, unidade, status, dataHora, favorito: false };
-
-    if (editIndex) {
-      novoExame.favorito = exames[editIndex].favorito;
-      exames[editIndex] = novoExame;
-      document.getElementById('editIndex').value = '';
-      alert('✅ Exame atualizado com sucesso!');
-    } else {
-      exames.push(novoExame);
-      alert('✅ Exame adicionado com sucesso!');
-    }
-
-    salvar();
-    atualizarTabela();
-    limparCampos();
-  }
-
-  function limparCampos() {
-    document.querySelectorAll('.form-card input').forEach(i => i.value = '');
-    document.getElementById('status').value = 'Aguardando';
-  }
-
-  function editarExame(index) {
-    carregar();
-    const ex = exames[index];
-    document.getElementById('editIndex').value = index;
-    document.getElementById('nomePessoa').value = ex.nome;
-    document.getElementById('exame').value = ex.exame;
-    document.getElementById('codigo').value = ex.codigo;
-    document.getElementById('unidade').value = ex.unidade;
-    document.getElementById('status').value = ex.status;
-    document.getElementById('dataHora').value = ex.dataHora;
-    document.querySelector('.form-card h2').textContent = 'Editar Exame';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function removerExame(index) {
-    if (confirm('⚠️ Tem certeza que deseja excluir este exame?')) {
-      carregar();
-      exames.splice(index, 1);
-      salvar();
-      atualizarTabela();
-    }
-  }
-
-  function favoritarExame(index) {
-    carregar();
-    exames[index].favorito = !exames[index].favorito;
-    salvar();
-    atualizarTabela();
-  }
-
-  function buscarExames() {
-    const filtro = document.getElementById('search').value;
-    atualizarTabela(filtro);
-  }
-
-  function gerarPDF() {
-    carregar();
-    if (exames.length === 0) {
-      alert('Nenhum exame para gerar PDF!');
-      return;
-    }
-    const doc = new jsPDF();
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.text('Relatório de Exames', 105, 15, { align: 'center' });
-    
-    doc.setFontSize(10);
-    doc.setFont('Helvetica', 'normal');
-    let y = 30;
-    
-    exames.forEach((ex, idx) => {
-      if (y > 260) { doc.addPage(); y = 20; }
-      doc.setFont('Helvetica', 'bold');
-      doc.text(`${idx + 1}. ${ex.nome}`, 15, y);
-      doc.setFont('Helvetica', 'normal');
-      y += 6;
-      doc.text(`Exame: ${ex.exame}`, 15, y);
-      doc.text(`Código: ${ex.codigo}`, 15, y + 5);
-      doc.text(`Unidade: ${ex.unidade}`, 15, y + 10);
-      doc.text(`Status: ${ex.status}`, 15, y + 15);
-      doc.text(`Data/Hora: ${ex.dataHora || '-'}`, 15, y + 20);
-      y += 32;
-    });
-    
-    doc.save('exames_relatorio.pdf');
-  }
-
-  function gerarPDFExame() {
-    carregar();
-    const nomeBusca = prompt("Digite o nome ou código do exame:");
-    if (!nomeBusca) return;
-    const exame = exames.find(e => e.nome.toLowerCase().includes(nomeBusca.toLowerCase()) || e.codigo.includes(nomeBusca));
-    if (!exame) {
-      alert('❌ Exame não encontrado!');
-      return;
-    }
-    const doc = new jsPDF();
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.text('Detalhes do Exame', 105, 15, { align: 'center' });
-    doc.setFontSize(10);
-    doc.setFont('Helvetica', 'normal');
-    
-    const campos = [
-      ['Nome:', exame.nome],
-      ['Exame:', exame.exame],
-      ['Código:', exame.codigo],
-      ['Unidade:', exame.unidade],
-      ['Status:', exame.status],
-      ['Data/Hora:', exame.dataHora || '-']
-    ];
-    
-    let y = 35;
-    campos.forEach(([label, valor]) => {
-      doc.setFont('Helvetica', 'bold');
-      doc.text(label, 15, y);
-      doc.setFont('Helvetica', 'normal');
-      doc.text(String(valor), 50, y);
-      y += 10;
-    });
-    
-    doc.save(`exame_${exame.nome}.pdf`);
-  }
-
-  carregar();
-  atualizarTabela();
 </script>
 
 </body>
